@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATA - Create Account</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="login-wrapper">
+        <div class="login-container">
+            <div class="brand-card">
+                <div class="brand-header">
+                    <div class="ata-logo">
+                        <img src="{{ url_for('static', filename='img/logo.png') }}" alt="ATA Logo">
+                    </div>
+                    <div class="brand-titles">
+                        <span class="agency-name">ADVANCED TECHNOLOGY AGENCY</span>
+                        <h2 class="portal-title">Employee Portal</h2>
+                    </div>
+                </div>
+                
+                <h1 class="hero-text">Engineered access for the people who build the future.</h1>
+                <p class="hero-subtext">Secure your workspace with a single ATA identity. Manage teams, track projects, and collaborate across the agency from one unified dashboard.</p>
+                
+                <div class="stats-grid">
+                    <div class="stat-card"><span class="stat-label">UPTIME</span><span class="stat-value">99.99%</span></div>
+                    <div class="stat-card"><span class="stat-label">WORKFORCE</span><span class="stat-value">2.4k</span></div>
+                    <div class="stat-card"><span class="stat-label">PROJECTS</span><span class="stat-value">180+</span></div>
+                </div>
+            </div>
+
+            <div class="form-card">
+                <div class="form-header">
+                    <h2>Create your account</h2>
+                    <p>Join the ATA workspace in less than a minute.</p>
+                </div>
+
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="alert-msg">{{ message }}</div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+
+                <form method="POST" action="/register" id="registerForm">
+                    <div class="name-row">
+                        <div class="input-group">
+                            <label>FIRST NAME</label>
+                            <input type="text" name="first_name" id="first_name" placeholder="Jane" required>
+                        </div>
+                        <div class="input-group">
+                            <label>LAST NAME</label>
+                            <input type="text" name="last_name" id="last_name" placeholder="Doe" required>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>EMAIL</label>
+                        <input type="email" name="email" id="email" placeholder="you@ata-agency.com" required>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label>PASSWORD</label>
+                        <div class="password-wrapper">
+                            <input type="password" name="password" id="reg_pass_input" placeholder="Choose a strong password" required>
+                            <span class="toggle-pass" id="reg_pass_eye">👁</span>
+                        </div>
+                    </div>
+
+                    <div class="strength-meter-container" id="strength_meter_box">
+                        <span class="strength-text">Strength: <strong id="strength-label">Weak</strong></span>
+                        <div class="meter-bar">
+                            <div class="meter-fill"></div>
+                        </div>
+                    </div>
+
+                    <div class="input-group">
+                        <label>CONFIRM PASSWORD</label>
+                        <div class="password-wrapper">
+                            <input type="password" name="confirm_password" id="confirm_pass_input" placeholder="Re-enter your password" required>
+                            <span class="toggle-pass" id="confirm_pass_eye">👁</span>
+                        </div>
+                    </div>
+
+                    <label class="checkbox-container terms-checkbox">
+                        <input type="checkbox" name="terms_agreed" id="terms_checkbox" required>
+                        <span class="checkmark"></span>
+                        I agree to ATA's <a href="#" class="terms-link">terms and conditions</a>
+                    </label>
+                    
+                    <button type="submit" class="btn-signin" id="submitBtn">
+                        <span class="btn-icon">👤</span> Create account
+                    </button>
+                </form>
+                
+                <p class="signup-footer">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Password strength validator
+        const passInput = document.getElementById('reg_pass_input');
+        const strengthMeterBox = document.getElementById('strength_meter_box');
+        const strengthLabel = document.getElementById('strength-label');
+
+        if (passInput) {
+            passInput.addEventListener('input', function() {
+                const val = passInput.value;
+                let score = 0;
+
+                strengthMeterBox.className = 'strength-meter-container'; // Reset
+
+                if (val === '') {
+                    strengthLabel.textContent = 'Weak';
+                    return;
+                }
+
+                // 1. Length Check (At least 8)
+                if (val.length >= 8) score++;
+
+                // 2. Contains a Number (Required)
+                if (/\d/.test(val)) score++;
+
+                // 3. Contains a Symbol (Required)
+                if (/[\W_]/.test(val)) score++; 
+
+                // 4. Complexity Check (Combination of letters)
+                if (/[a-zA-Z]/.test(val)) score++;
+
+                // Apply Strength Level based on score
+                if (score <= 1) {
+                    strengthMeterBox.classList.add('weak');
+                    strengthLabel.textContent = 'Weak';
+                } else if (score === 2) {
+                    strengthMeterBox.classList.add('medium');
+                    strengthLabel.textContent = 'Medium';
+                } else if (score >= 3) {
+                    strengthMeterBox.classList.add('strong');
+                    strengthLabel.textContent = 'Strong';
+                }
+            });
+        }
+
+        // Eye toggle for password field
+        const regPassEye = document.getElementById('reg_pass_eye');
+        if (regPassEye && passInput) {
+            regPassEye.addEventListener('click', function() {
+                const type = passInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                passInput.setAttribute('type', type);
+                this.textContent = type === 'password' ? '👁' : '🙈';
+            });
+        }
+
+        // Eye toggle for confirm password field
+        const confirmPassInput = document.getElementById('confirm_pass_input');
+        const confirmPassEye = document.getElementById('confirm_pass_eye');
+        if (confirmPassEye && confirmPassInput) {
+            confirmPassEye.addEventListener('click', function() {
+                const type = confirmPassInput.getAttribute('type') === 'password' ? 'text' : 'password';
+                confirmPassInput.setAttribute('type', type);
+                this.textContent = type === 'password' ? '👁' : '🙈';
+            });
+        }
+
+        // Form validation
+        const form = document.getElementById('registerForm');
+        const termsCheckbox = document.getElementById('terms_checkbox');
+        const submitBtn = document.getElementById('submitBtn');
+
+        form.addEventListener('submit', function(e) {
+            const firstName = document.getElementById('first_name').value.trim();
+            const lastName = document.getElementById('last_name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = passInput.value;
+            const confirmPassword = confirmPassInput.value;
+
+            // Validation checks
+            if (!firstName || !lastName) {
+                e.preventDefault();
+                alert('Please enter both first and last name.');
+                return;
+            }
+
+            if (!email.match(/^[^\s@]+@[^\s@]+\.[^\s@]+$/)) {
+                e.preventDefault();
+                alert('Please enter a valid email address.');
+                return;
+            }
+
+            if (password.length < 8) {
+                e.preventDefault();
+                alert('Password must be at least 8 characters long.');
+                return;
+            }
+
+            if (!/\d/.test(password)) {
+                e.preventDefault();
+                alert('Password must contain at least one number.');
+                return;
+            }
+
+            if (!/[\W_]/.test(password)) {
+                e.preventDefault();
+                alert('Password must contain at least one special character.');
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                e.preventDefault();
+                alert('Passwords do not match.');
+                return;
+            }
+
+            if (!termsCheckbox.checked) {
+                e.preventDefault();
+                alert('You must agree to the terms and conditions.');
+                return;
+            }
+        });
+
+        // Update submit button state based on terms checkbox
+        if (termsCheckbox) {
+            termsCheckbox.addEventListener('change', function() {
+                submitBtn.disabled = !this.checked;
+                submitBtn.style.opacity = this.checked ? '1' : '0.5';
+            });
+            // Set initial state
+            submitBtn.disabled = !termsCheckbox.checked;
+            submitBtn.style.opacity = termsCheckbox.checked ? '1' : '0.5';
+        }
+    </script>
+</body>
+</html>

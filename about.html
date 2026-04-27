@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATA - About | Employee Attendance Tracking System</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-wrapper">
+        {% if user.role == 'admin' %}
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="ata-logo">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="ATA Logo">
+                </div>
+                <div class="sidebar-title">
+                    <span class="agency-tag">ATA</span>
+                    <span class="portal-tag">System Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item"><i>📊</i> Dashboard</a>
+                <a href="{{ url_for('admin_employees') }}" class="nav-item"><i>👥</i> Employees</a>
+                <a href="{{ url_for('admin_attendance') }}" class="nav-item"><i>📅</i> Attendance</a>
+                <a href="{{ url_for('admin_performance_evaluation') }}" class="nav-item"><i>⭐</i> Performance</a>
+                <a href="{{ url_for('admin_settings') }}" class="nav-item"><i>⚙️</i> Settings</a>
+                <a href="{{ url_for('about') }}" class="nav-item active"><i>ℹ️</i> About</a>
+                <a href="{{ url_for('logout') }}" class="nav-item logout"><i>🚪</i> Logout</a>
+            </nav>
+        </aside>
+        {% else %}
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="ata-logo">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="ATA Logo">
+                </div>
+                <div class="sidebar-title">
+                    <span class="agency-tag">ATA</span>
+                    <span class="portal-tag">System Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+               <a href="{{ url_for('employee_dashboard') }}" class="nav-item"><i>📊</i> Dashboard</a>
+               <a href="{{ url_for('employee_attendance') }}" class="nav-item"><i>📅</i> My Attendance</a>
+               <a href="{{ url_for('about') }}" class="nav-item active"><i>ℹ️</i> About</a>
+           </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-display">
+                    <div class="avatar-cell">{{ user.first_name[0] | upper if user.first_name else user.username[0] | upper }}</div>
+                    <div class="user-txt">
+                        <span class="user-name">{{ user.first_name }} {{ user.last_name }}</span>
+                        <span class="user-role">{{ user.role | upper }}</span>
+                    </div>
+                </div>
+                <a href="/logout" class="btn-logout-sidebar" title="Logout">↩️</a>
+            </div>
+        </aside>
+        {% endif %}
+
+        <main class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <span class="root-path">WORKSPACE</span>
+                    <span class="current-path">About ATA System</span>
+                </div>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <span class="user-name">{{ user.first_name if user.first_name else user.username }}</span>
+                        <span class="user-role">{{ user.role | upper }}</span>
+                    </div>
+                    <div class="avatar">{{ user.first_name[0] | upper if user.first_name else user.username[0] | upper }}</div>
+                </div>
+            </header>
+
+            <!-- PROJECT OVERVIEW -->
+            <section class="welcome-section">
+                <h1>{{ data.project.name }} 🚀</h1>
+                <p class="project-description">{{ data.project.description }}</p>
+                <div class="project-meta">
+                    <span class="meta-item"><strong>Version:</strong> {{ data.project.version }}</span>
+                    <span class="meta-item"><strong>Year:</strong> {{ data.project.year }}</span>
+                </div>
+            </section>
+
+            <!-- KEY FEATURES -->
+            <div class="activity-section">
+                <div class="section-header">
+                    <h3><i>✨</i> Key Features</h3>
+                </div>
+                <div class="features-grid">
+                    {% for feature in data.features %}
+                    <div class="feature-card">
+                        <div class="feature-icon">✓</div>
+                        <div class="feature-title">{{ feature }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- DEVELOPERS -->
+            <div class="activity-section">
+                <div class="section-header">
+                    <h3><i>👨‍💻</i> Development Team</h3>
+                </div>
+                <div class="developers-grid">
+                    {% for dev in data.developers %}
+                    <div class="developer-card">
+                        <div class="dev-avatar">{{ dev.name[0] }}</div>
+                        <div class="dev-info">
+                            <div class="dev-name">{{ dev.name }}</div>
+                            <div class="dev-role">{{ dev.role }}</div>
+                            <div class="dev-expertise">{{ dev.expertise }}</div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- CONTACT INFORMATION -->
+            <div class="activity-section">
+                <div class="section-header">
+                    <h3><i>📧</i> Contact Information</h3>
+                </div>
+                <div class="contact-cards">
+                    <div class="contact-card">
+                        <div class="contact-icon">📧</div>
+                        <div class="contact-label">Email</div>
+                        <div class="contact-value"><a href="mailto:{{ data.contact.email }}">{{ data.contact.email }}</a></div>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-icon">📞</div>
+                        <div class="contact-label">Phone</div>
+                        <div class="contact-value"><a href="tel:{{ data.contact.phone }}">{{ data.contact.phone }}</a></div>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-icon">📍</div>
+                        <div class="contact-label">Address</div>
+                        <div class="contact-value">{{ data.contact.address }}</div>
+                    </div>
+                    <div class="contact-card">
+                        <div class="contact-icon">🌐</div>
+                        <div class="contact-label">Website</div>
+                        <div class="contact-value"><a href="{{ data.contact.website }}" target="_blank">{{ data.contact.website }}</a></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- TECHNOLOGY STACK -->
+            <div class="activity-section">
+                <div class="section-header">
+                    <h3><i>⚙️</i> Technology Stack</h3>
+                </div>
+                <div class="tech-stack">
+                    {% for tech in data.technologies %}
+                    <span class="tech-badge">{{ tech }}</span>
+                    {% endfor %}
+                </div>
+            </section>
+
+            <!-- FOOTER INFO -->
+            <div class="about-footer">
+                <p>© {{ data.project.year }} Advanced Technology Agency. All rights reserved.</p>
+                <p>Built with ❤️ by the ATA Development Team</p>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .project-description {
+            font-size: 1.1rem;
+            color: #a0a8b8;
+            margin: 15px 0;
+            line-height: 1.6;
+        }
+
+        .project-meta {
+            display: flex;
+            gap: 30px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .meta-item {
+            color: #8e99af;
+            font-size: 0.95rem;
+        }
+
+        .meta-item strong {
+            color: #3284ff;
+        }
+
+        /* Features Grid */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: rgba(50, 132, 255, 0.05);
+            border: 1px solid rgba(50, 132, 255, 0.15);
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background: rgba(50, 132, 255, 0.1);
+            border-color: rgba(50, 132, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .feature-icon {
+            font-size: 1.5rem;
+            color: #3284ff;
+            font-weight: 700;
+            min-width: 30px;
+        }
+
+        .feature-title {
+            color: #ffffff;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        /* Developers Grid */
+        .developers-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .developer-card {
+            background: linear-gradient(135deg, rgba(50, 132, 255, 0.05) 0%, rgba(34, 197, 94, 0.05) 100%);
+            border: 1px solid rgba(50, 132, 255, 0.15);
+            border-radius: 15px;
+            padding: 25px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .developer-card:hover {
+            background: linear-gradient(135deg, rgba(50, 132, 255, 0.1) 0%, rgba(34, 197, 94, 0.1) 100%);
+            border-color: rgba(50, 132, 255, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .dev-avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3284ff 0%, #22c55e 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .dev-info {
+            flex: 1;
+        }
+
+        .dev-name {
+            color: #ffffff;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .dev-role {
+            color: #3284ff;
+            font-size: 0.9rem;
+            font-weight: 500;
+            margin-bottom: 8px;
+        }
+
+        .dev-expertise {
+            color: #8e99af;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        /* Contact Cards */
+        .contact-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .contact-card {
+            background: rgba(13, 20, 37, 0.8);
+            border: 1px solid rgba(50, 132, 255, 0.2);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .contact-card:hover {
+            background: rgba(13, 20, 37, 1);
+            border-color: rgba(50, 132, 255, 0.5);
+            transform: translateY(-3px);
+        }
+
+        .contact-icon {
+            font-size: 2rem;
+            margin-bottom: 12px;
+        }
+
+        .contact-label {
+            color: #8e99af;
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .contact-value {
+            color: #ffffff;
+            font-weight: 500;
+            word-break: break-word;
+        }
+
+        .contact-value a {
+            color: #3284ff;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .contact-value a:hover {
+            color: #22c55e;
+            text-decoration: underline;
+        }
+
+        /* Technology Stack */
+        .tech-stack {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .tech-badge {
+            background: rgba(50, 132, 255, 0.1);
+            border: 1px solid rgba(50, 132, 255, 0.3);
+            color: #3284ff;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .tech-badge:hover {
+            background: rgba(50, 132, 255, 0.2);
+            border-color: rgba(50, 132, 255, 0.5);
+            transform: translateY(-2px);
+        }
+
+        /* Footer */
+        .about-footer {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 30px;
+            text-align: center;
+            color: #8e99af;
+            margin-top: 30px;
+        }
+
+        .about-footer p {
+            margin: 8px 0;
+            font-size: 0.95rem;
+        }
+
+        .about-footer p:last-child {
+            color: #a0a8b8;
+        }
+    </style>
+</body>
+</html>

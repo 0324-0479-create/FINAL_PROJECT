@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATA - Administrator Console | Attendance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-wrapper">
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="ata-logo">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="ATA Logo">
+                </div>
+                <div class="sidebar-title">
+                    <span class="agency-tag">ATA</span>
+                    <span class="portal-tag">Employee Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item"><i>📊</i> Dashboard</a>
+                <a href="{{ url_for('admin_employees') }}" class="nav-item"><i>👥</i> Employees</a>
+                <a href="{{ url_for('admin_attendance') }}" class="nav-item active"><i>📅</i> Attendance</a>
+                <a href="{{ url_for('admin_performance_evaluation') }}" class="nav-item"><i>⭐</i> Performance</a>
+                <a href="{{ url_for('admin_settings') }}" class="nav-item"><i>⚙️</i> Settings</a>
+                <a href="{{ url_for('about') }}" class="nav-item"><i>ℹ️</i> About</a>
+                <a href="{{ url_for('logout') }}" class="nav-item logout"><i>🚪</i> Logout</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <span class="root-path">WORKSPACE</span>
+                    <span class="current-path">Administrator Console</span>
+                </div>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <span class="user-name">Ada Lovelace</span>
+                        <span class="user-role">Admin</span>
+                    </div>
+                    <div class="avatar">AL</div>
+                </div>
+            </header>
+
+            <section class="page-intro attendance-page-intro">
+                <div class="intro-titles">
+                    <h1>Attendance</h1>
+                    <p>Filter team attendance records by day.</p>
+                </div>
+                
+                <form id="dateFilterForm" class="date-picker-group">
+                    <label for="date_filter">DATE</label>
+                    <div class="date-input-wrapper">
+                        <input type="date" name="date" id="date_filter" value="{{ current_input_date }}" onchange="submitForm()">
+                    </div>
+                    <button type="button" class="btn-clear" onclick="clearDate()">Clear</button>
+                </form>
+            </section>
+
+            <div class="activity-section workforce-section attendance-card">
+                <div class="section-header attendance-list-header">
+                    <h3><i>📅</i> Records for {{ table_title }}</h3>
+                    <span class="records-count">{{ records|length }} records</span>
+                </div>
+
+                <div class="workforce-table-wrapper attendance-table-wrapper">
+                    <table class="ata-table attendance-table">
+                        <thead>
+                            <tr>
+                                <th>EMPLOYEE</th>
+                                <th>DATE</th>
+                                <th>TIME IN</th>
+                                <th>TIME OUT</th>
+                                <th>STATUS</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for record in records %}
+                            <tr>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                                <td></td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="5" class="empty-state-cell">
+                                    <p>No records found.</p>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        function submitForm() {
+            // Automatically submits the form when a date is selected from the picker
+            document.getElementById('dateFilterForm').submit();
+        }
+
+        function clearDate() {
+            // Redirects to the base attendance URL, which defaults to today
+            window.location.href = '/admin/attendance';
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATA - Employee Portal | Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body employee-portal">
+    <div class="dashboard-wrapper">
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="ata-logo">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="ATA Logo">
+                </div>
+                <div class="sidebar-title">
+                    <span class="agency-tag">ATA</span>
+                    <span class="portal-tag">System Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+               <a href="{{ url_for('employee_dashboard') }}" class="nav-item active"><i>📊</i> Dashboard</a>
+               <a href="{{ url_for('employee_attendance') }}" class="nav-item"><i>📅</i> My Attendance</a>
+               <a href="{{ url_for('about') }}" class="nav-item"><i>ℹ️</i> About</a>
+           </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-display">
+                    <div class="avatar-cell">{{ user.first_name[0] | upper if user.first_name else user.username[0] | upper }}</div>
+                    <div class="user-txt">
+                        <span class="user-name">{{ user.first_name }} {{ user.last_name }}</span>
+                        <span class="user-role">{{ user.role | upper }}</span>
+                    </div>
+                </div>
+                <a href="/logout" class="btn-logout-sidebar" title="Logout">↩️</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="content-header emp-header">
+                <div class="breadcrumb">
+                    <span class="root-path">WORKSPACE</span>
+                    <span class="current-path">Employee Console</span>
+                </div>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <span class="user-name">{{ user.username }}</span>
+                        <span class="user-role">{{ user.role | upper }}</span>
+                    </div>
+                    <div class="avatar employee-avatar">{{ user.username[0] | upper }}</div>
+                </div>
+            </header>
+
+            <section class="page-intro employee-greeting">
+                <h1>Hello, {{ user.first_name }}</h1>
+                <p>Your work day runs from {{ window_start }} to 17:00.</p>
+            </section>
+
+            <div class="dashboard-stats employee-stats-grid">
+                
+                <div class="activity-section main-clock-card">
+                    <div class="clock-card-header">
+                        <span class="ml-sub-label">TODAY</span>
+                        <h2>{{ date_data.weekday }}, {{ date_data.month_day }}</h2>
+                    </div>
+                    
+                    <div class="today-details-row">
+                        <div class="detail-group">
+                            <span class="card-label">Time In</span>
+                            <span class="card-value">{{ today_info.time_in }}</span>
+                        </div>
+                        <div class="detail-group">
+                            <span class="card-label">Time Out</span>
+                            <span class="card-value">{{ today_info.time_out }}</span>
+                        </div>
+                        <div class="detail-group status-group">
+                            <span class="card-label">Status</span>
+                            <span class="role-badge employee-badge status-badge">{{ today_info.status }}</span>
+                        </div>
+                    </div>
+
+                    <div class="clock-actions">
+                        <form action="/employee/time-in" method="POST">
+                            <button type="submit" class="btn-time-in btn-clock-main {% if not today_info.can_time_in %}btn-locked{% endif %}" {% if not today_info.can_time_in %}disabled{% endif %}>
+                                <span class="btn-icon">→</span> Time In
+                            </button>
+                        </form>
+
+                        <form action="/employee/time-out" method="POST">
+                            <button type="submit" class="btn-time-out btn-clock-secondary {% if not today_info.can_time_out %}btn-locked{% endif %}" {% if not today_info.can_time_out %}disabled{% endif %}>
+                                <span class="btn-icon">←</span> Time Out
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <div class="feedback-messages-top-right">
+                        {% with messages = get_flashed_messages(with_categories=true) %}
+                            {% if messages %}
+                                {% for category, message in messages %}
+                                    <div class="feedback-toast feedback-{{ category }}">{{ message }}</div>
+                                {% endfor %}
+                            {% endif %}
+                        {% endwith %}
+                    </div>
+                </div>
+
+                <div class="metrics-stack">
+                    <div class="data-card ml-card employee-metric-card">
+                        <div class="card-info">
+                            <span class="card-label">DAYS PRESENT</span>
+                            <span class="card-value">{{ metrics.days_present }}</span>
+                        </div>
+                        <div class="card-icon ml-icon green-icon">✅</div>
+                    </div>
+                    <div class="data-card ml-card employee-metric-card">
+                        <div class="card-info">
+                            <span class="card-label">TIMES LATE</span>
+                            <span class="card-value">{{ metrics.times_late }}</span>
+                        </div>
+                        <div class="card-icon ml-icon yellow-icon">🕒</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="activity-section workforce-section recent-history-card">
+                <div class="section-header ml-card-header">
+                    <h3><i>📅</i> Recent Attendance</h3>
+                </div>
+
+                <div class="ml-card-content history-content">
+                    {% if not metrics.recent_history %}
+                    <div class="ml-empty-state">
+                        <p>No attendance history yet — Time In above to get started.</p>
+                    </div>
+                    {% else %}
+                    <div class="workforce-table-wrapper history-table-wrapper">
+                        <table class="ata-table workforce-table history-table">
+                            <thead><tr><th>DATE</th><th>TIME IN</th><th>TIME OUT</th><th>STATUS</th></tr></thead>
+                            <tbody>
+                                {% for record in metrics.recent_history %}
+                                <tr>
+                                    <td>{{ record.record_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ record.time_in.strftime('%H:%M') }}</td>
+                                    <td>{{ record.time_out.strftime('%H:%M') if record.time_out else '--:--' }}</td>
+                                    <td>{{ record.status }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>

@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATA - Administrator Console | Settings</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body">
+    <div class="dashboard-wrapper">
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="ata-logo">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="ATA Logo">
+                </div>
+                <div class="sidebar-title">
+                    <span class="agency-tag">ATA</span>
+                    <span class="portal-tag">Employee Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('admin_dashboard') }}" class="nav-item"><i>📊</i> Dashboard</a>
+                <a href="{{ url_for('admin_employees') }}" class="nav-item"><i>👥</i> Employees</a>
+                <a href="{{ url_for('admin_attendance') }}" class="nav-item"><i>📅</i> Attendance</a>
+                <a href="{{ url_for('admin_performance_evaluation') }}" class="nav-item"><i>⭐</i> Performance</a>
+                <a href="{{ url_for('admin_settings') }}" class="nav-item active"><i>⚙️</i> Settings</a>
+                <a href="{{ url_for('about') }}" class="nav-item"><i>ℹ️</i> About</a>
+                <a href="{{ url_for('logout') }}" class="nav-item logout"><i>🚪</i> Logout</a>
+            </nav>
+        </aside>
+
+        <main class="main-content">
+            <header class="content-header">
+                <div class="breadcrumb">
+                    <span class="root-path">WORKSPACE</span>
+                    <span class="current-path">Administrator Console</span>
+                </div>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <span class="user-name">Ada Lovelace</span>
+                        <span class="user-role">Admin</span>
+                    </div>
+                    <div class="avatar">AL</div>
+                </div>
+            </header>
+
+            <section class="page-intro settings-page-intro">
+                <h1>Settings</h1>
+                <p>Configure the work-day window used to mark employees as on-time or late.</p>
+            </section>
+
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert-msg alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+
+            <div class="activity-section settings-card">
+                <div class="section-header settings-header">
+                    <h3><i>⚙️</i> Work Day Cutoffs</h3>
+                </div>
+                
+                <form action="/admin/settings/save" method="POST" class="settings-form">
+                    <div class="settings-grid">
+                        
+                        <div class="settings-col">
+                            <label for="work_day_start">START OF WORK DAY</label>
+                            <div class="time-input-wrapper">
+                                <input type="time" name="work_day_start" id="work_day_start" value="{{ current_settings.work_day_start }}" required>
+                            </div>
+                            <p class="settings-helper text-red">Anyone who times in after this is marked Late.</p>
+                        </div>
+                        
+                        <div class="settings-col">
+                            <label for="work_day_end">END OF WORK DAY</label>
+                            <div class="time-input-wrapper">
+                                <input type="time" name="work_day_end" id="work_day_end" value="{{ current_settings.work_day_end }}" required>
+                            </div>
+                            <p class="settings-helper text-absent">No time-in by this point is marked Absent.</p>
+                        </div>
+                        
+                    </div>
+                    
+                    <div class="settings-footer">
+                        <button type="submit" class="btn-primary btn-save">
+                            <span class="btn-icon">💾</span> Save Settings
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="activity-section settings-card">
+                <div class="section-header settings-header">
+                    <h3><i>💾</i> Auto Backup Management</h3>
+                </div>
+                
+                <div class="backup-info">
+                    <p><strong>Status:</strong> <span class="badge badge-active">Active</span></p>
+                    <p><strong>Schedule:</strong> Daily at 12:00 AM (Midnight)</p>
+                    <p><strong>Backup Type:</strong> Full backups with GZIP compression</p>
+                    <p><strong>Retention:</strong> Latest 30 backups automatically maintained</p>
+                    <p><strong>Security:</strong> Files stored with restricted permissions (0600)</p>
+                </div>
+
+                <div class="backup-actions-section">
+                    <h4>Backup Management</h4>
+                    <p>Access the backup management interface to:</p>
+                    <ul class="backup-features">
+                        <li>View all available backups</li>
+                        <li>Create manual backups anytime</li>
+                        <li>Download backup files</li>
+                        <li>Restore data from any backup</li>
+                        <li>View complete backup history</li>
+                        <li>Delete old backups</li>
+                    </ul>
+                    <a href="{{ url_for('admin_dashboard') }}" class="btn-primary btn-backup-manage">
+                        <span class="btn-icon">💾</span> Go to Backup Management
+                    </a>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <style>
+        .backup-info {
+            background: #F0F8FF;
+            padding: 20px;
+            border-left: 4px solid #2196F3;
+            border-radius: 4px;
+            margin: 20px 0;
+        }
+
+        .backup-info p {
+            margin: 10px 0;
+            color: #333;
+        }
+
+        .backup-actions-section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 4px;
+        }
+
+        .backup-actions-section h4 {
+            margin-top: 0;
+            color: #333;
+        }
+
+        .backup-features {
+            list-style: none;
+            padding: 0;
+            margin: 15px 0;
+        }
+
+        .backup-features li {
+            padding: 8px 0;
+            padding-left: 20px;
+            position: relative;
+            color: #555;
+        }
+
+        .backup-features li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #4CAF50;
+            font-weight: bold;
+        }
+
+        .btn-backup-manage {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 24px;
+            background: #2196F3;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 500;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .btn-backup-manage:hover {
+            background: #1976D2;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .badge-active {
+            background: #E8F5E9;
+            color: #388E3C;
+        }
+    </style>
+</body>
+</html>

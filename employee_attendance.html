@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ATA - Employee Portal | My Attendance</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="dashboard-body employee-portal">
+    <div class="dashboard-wrapper">
+        
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="ata-logo">
+                    <img src="{{ url_for('static', filename='img/logo.png') }}" alt="ATA Logo">
+                </div>
+                <div class="sidebar-title">
+                    <span class="agency-tag">ATA</span>
+                    <span class="portal-tag">Employee Portal</span>
+                </div>
+            </div>
+
+            <nav class="sidebar-nav">
+                <a href="{{ url_for('employee_dashboard') }}" class="nav-item"><i>📊</i> Dashboard</a>
+                <a href="{{ url_for('employee_attendance') }}" class="nav-item active"><i>📅</i> My Attendance</a>
+                <a href="{{ url_for('about') }}" class="nav-item"><i>ℹ️</i> About</a>
+           </nav>
+            
+            <div class="sidebar-footer">
+                <div class="user-display">
+                    <div class="avatar-cell">{{ user.username[0] | upper if user.username else '?' }}</div>
+                    <div class="user-txt">
+                        <span class="user-name">{{ user.username }}</span>
+                        <span class="user-role">{{ user.role | upper }}</span>
+                    </div>
+                </div>
+                <a href="/logout" class="btn-logout-sidebar" title="Logout">↩️</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="content-header emp-header">
+                <div class="breadcrumb">
+                    <span class="root-path">WORKSPACE</span>
+                    <span class="current-path">Employee Console</span>
+                </div>
+                <div class="user-profile">
+                    <div class="user-info">
+                        <span class="user-name">{{ user.username }}</span>
+                        <span class="user-role">{{ user.role | upper }}</span>
+                    </div>
+                    <div class="avatar employee-avatar">{{ user.username[0] | upper if user.username else '?' }}</div>
+                </div>
+            </header>
+
+            <section class="page-intro employee-greeting ml-page-intro">
+                <div class="intro-titles">
+                    <h1>My Attendance</h1>
+                    <p>A complete history of your time-in and time-out activity.</p>
+                </div>
+            </section>
+
+            <div class="activity-section workforce-section recent-history-card ml-main-card">
+                <div class="section-header ml-card-header">
+                    <h3><i>📅</i> History</h3>
+                    <span class="records-count">{{ attendance_records|length }} records</span>
+                </div>
+
+                <div class="ml-card-content history-content">
+                    {% if not attendance_records %}
+                    <div class="ml-empty-state">
+                        <p>No attendance recorded yet.</p>
+                    </div>
+                    {% else %}
+                    <div class="workforce-table-wrapper history-table-wrapper">
+                        <table class="ata-table workforce-table history-table">
+                            <thead>
+                                <tr>
+                                    <th>DATE</th>
+                                    <th>TIME IN</th>
+                                    <th>TIME OUT</th>
+                                    <th>STATUS</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for record in attendance_records %}
+                                <tr>
+                                    <td>{{ record.record_date.strftime('%Y-%m-%d') }}</td>
+                                    <td>{{ record.time_in.strftime('%H:%M') }}</td>
+                                    <td>{{ record.time_out.strftime('%H:%M') if record.time_out else '--:--' }}</td>
+                                    <td>
+                                        <span class="role-badge {% if record.status == 'ON-TIME' %}admin-badge{% else %}employee-badge{% endif %} status-badge">
+                                            {{ record.status }}
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </main>
+    </div>
+</body>
+</html>
